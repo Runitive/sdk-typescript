@@ -1,0 +1,13 @@
+{
+  "name": "runitive-sdk-typescript",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "typecheck": "tsc -b packages/sdk packages/cli packages/mcp"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
