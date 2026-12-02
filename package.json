@@ -1,13 +1,19 @@
 {
-  "name": "runitive-sdk-typescript",
-  "private": true,
-  "workspaces": ["packages/*"],
-  "scripts": {
-    "build": "npm run build --workspaces",
-    "typecheck": "tsc -b packages/sdk packages/cli packages/mcp"
-  },
-  "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "^5.9.0"
-  }
+  "name": "@runitive/sdk",
+  "version": "0.0.0",
+  "description": "Official TypeScript SDK for Runitive: AI primitives for modern software.",
+  "license": "MIT",
+  "author": "Coadite",
+  "homepage": "https://runitive.com",
+  "repository": { "type": "git", "url": "git+https://github.com/Runitive/sdk-typescript.git" },
+  "bugs": "https://github.com/Runitive/sdk-typescript/issues",
+  "keywords": ["runitive", "ai", "extract", "classify", "decide"],
+  "type": "module",
+  
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": { "build": "tsc", "prepublishOnly": "npm run build" },
+  "publishConfig": { "access": "public" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^5.9.0" }
 }

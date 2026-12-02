@@ -1,14 +1,8 @@
-# Runitive TypeScript SDKs
+# @runitive/sdk
 
-> AI primitives for modern software.
+Official TypeScript SDK for Runitive: AI primitives for modern software.
 
-| Package | Description |
-| --- | --- |
-| [`@runitive/sdk`](packages/sdk) | TypeScript client for the Runitive API |
-| [`@runitive/cli`](packages/cli) | Command-line tool |
-| [`@runitive/mcp`](packages/mcp) | MCP server for AI agents |
-
-These packages are early placeholders while Runitive is in development. See https://runitive.com.
+Early placeholder release. Runitive is in development; follow progress at https://runitive.com.
 
 ## Development
 
@@ -16,5 +10,3 @@ These packages are early placeholders while Runitive is in development. See http
 npm install
 npm run build
 ```
-
-Publish a package: `npm publish -w @runitive/sdk`

@@ -5,8 +5,9 @@
     "moduleResolution": "NodeNext",
     "strict": true,
     "declaration": true,
-    "sourceMap": false,
     "skipLibCheck": true,
-    "composite": true
-  }
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
 }
