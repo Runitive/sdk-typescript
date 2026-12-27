@@ -1,0 +1,204 @@
+{
+  "format": "runitive.workflow",
+  "version": 1,
+  "name": "Support inbox",
+  "graph": {
+    "nodes": [
+      {
+        "id": "input",
+        "type": "input",
+        "label": "Customer message",
+        "config": {}
+      },
+      {
+        "id": "urgency",
+        "type": "decide",
+        "label": "Is it urgent?",
+        "config": {
+          "source": "input.text",
+          "questions": {
+            "urgent": {
+              "type": "boolean",
+              "instructions": "Is the customer blocked or losing money right now?"
+            }
+          }
+        }
+      },
+      {
+        "id": "topic",
+        "type": "classify",
+        "label": "Sort the message",
+        "config": {
+          "source": "input.text",
+          "labels": {
+            "billing": "Charges, refunds and invoices",
+            "shipping": "Delivery, tracking and damaged parcels",
+            "product": "How something works or a fault"
+          }
+        }
+      },
+      {
+        "id": "order",
+        "type": "extract",
+        "label": "Find the order",
+        "config": {
+          "source": "input.text",
+          "fields": {
+            "order_id": {
+              "type": "text",
+              "instructions": "The order number"
+            },
+            "request": {
+              "type": "text",
+              "instructions": "What the customer asks for, in their own words"
+            }
+          }
+        }
+      },
+      {
+        "id": "check",
+        "type": "condition",
+        "label": "Order number given?",
+        "config": {
+          "branches": [
+            {
+              "id": "has_order",
+              "label": "Yes",
+              "match": "all",
+              "rules": [
+                {
+                  "path": "steps.order.order_id.value",
+                  "operator": "exists",
+                  "value": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "acknowledge",
+        "type": "generate",
+        "label": "Draft a reply",
+        "config": {
+          "source": "input.text",
+          "fields": {
+            "reply": {
+              "instructions": "A short, friendly reply that says the message arrived and a colleague is looking into it. Promise no refund, date or outcome.",
+              "maxWords": 60
+            }
+          }
+        }
+      },
+      {
+        "id": "ask_order",
+        "type": "generate",
+        "label": "Ask for the order number",
+        "config": {
+          "source": "input.text",
+          "fields": {
+            "reply": {
+              "instructions": "A short, friendly reply that asks for the order number so we can look into it. Promise no refund, date or outcome.",
+              "maxWords": 60
+            }
+          }
+        }
+      },
+      {
+        "id": "ready",
+        "type": "output",
+        "label": "Ready for the team",
+        "config": {
+          "fields": {
+            "topic": "steps.topic.choice",
+            "urgent": "steps.urgency.urgent.probability",
+            "order_id": "steps.order.order_id.value",
+            "request": "steps.order.request.value",
+            "reply": "steps.acknowledge.reply.value"
+          }
+        }
+      },
+      {
+        "id": "waiting",
+        "type": "output",
+        "label": "Waiting for the customer",
+        "config": {
+          "fields": {
+            "topic": "steps.topic.choice",
+            "urgent": "steps.urgency.urgent.probability",
+            "request": "steps.order.request.value",
+            "reply": "steps.ask_order.reply.value"
+          }
+        }
+      },
+      {
+        "id": "unsorted",
+        "type": "output",
+        "label": "For a person to sort",
+        "config": {
+          "fields": {
+            "topic": "steps.topic.choice",
+            "urgent": "steps.urgency.urgent.probability"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "input",
+        "sourceHandle": "out",
+        "target": "urgency"
+      },
+      {
+        "source": "urgency",
+        "sourceHandle": "out",
+        "target": "topic"
+      },
+      {
+        "source": "topic",
+        "sourceHandle": "billing",
+        "target": "order"
+      },
+      {
+        "source": "topic",
+        "sourceHandle": "shipping",
+        "target": "order"
+      },
+      {
+        "source": "topic",
+        "sourceHandle": "product",
+        "target": "acknowledge"
+      },
+      {
+        "source": "topic",
+        "sourceHandle": "other",
+        "target": "unsorted"
+      },
+      {
+        "source": "order",
+        "sourceHandle": "out",
+        "target": "check"
+      },
+      {
+        "source": "check",
+        "sourceHandle": "has_order",
+        "target": "acknowledge"
+      },
+      {
+        "source": "check",
+        "sourceHandle": "else",
+        "target": "ask_order"
+      },
+      {
+        "source": "acknowledge",
+        "sourceHandle": "out",
+        "target": "ready"
+      },
+      {
+        "source": "ask_order",
+        "sourceHandle": "out",
+        "target": "waiting"
+      }
+    ]
+  }
+}

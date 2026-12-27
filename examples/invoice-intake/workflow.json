@@ -1,0 +1,143 @@
+{
+  "format": "runitive.workflow",
+  "version": 1,
+  "name": "Invoice intake",
+  "graph": {
+    "nodes": [
+      {
+        "id": "input",
+        "type": "input",
+        "label": "Invoice text",
+        "config": {}
+      },
+      {
+        "id": "invoice",
+        "type": "extract",
+        "label": "Read the invoice",
+        "config": {
+          "source": "input.text",
+          "fields": {
+            "vendor": {
+              "type": "text",
+              "instructions": "The company that sent the invoice"
+            },
+            "invoice_number": {
+              "type": "text",
+              "instructions": "The invoice number"
+            },
+            "due_date": {
+              "type": "text",
+              "instructions": "The date payment is due"
+            },
+            "total": {
+              "type": "text",
+              "instructions": "The total to pay, with its currency"
+            },
+            "lines": {
+              "type": "list",
+              "items": "text",
+              "instructions": "Each line item with its amount"
+            }
+          }
+        }
+      },
+      {
+        "id": "check",
+        "type": "validate",
+        "label": "Is anything missing?",
+        "config": {
+          "rules": [
+            {
+              "path": "steps.invoice.invoice_number.value",
+              "operator": "exists",
+              "value": "",
+              "message": "The invoice number is missing"
+            },
+            {
+              "path": "steps.invoice.due_date.value",
+              "operator": "exists",
+              "value": "",
+              "message": "The due date is missing"
+            },
+            {
+              "path": "steps.invoice.total.value",
+              "operator": "exists",
+              "value": "",
+              "message": "The total is missing"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ask_vendor",
+        "type": "generate",
+        "label": "Ask the vendor",
+        "config": {
+          "source": "steps.check.errors",
+          "context": "input.text",
+          "fields": {
+            "message": {
+              "instructions": "A short, polite message to the company that sent the invoice, asking for each missing detail listed in the input.",
+              "maxWords": 70
+            }
+          }
+        }
+      },
+      {
+        "id": "ready",
+        "type": "output",
+        "label": "Ready to book",
+        "config": {
+          "fields": {
+            "complete": "steps.check.valid",
+            "vendor": "steps.invoice.vendor.value",
+            "invoice_number": "steps.invoice.invoice_number.value",
+            "due_date": "steps.invoice.due_date.value",
+            "total": "steps.invoice.total.value",
+            "lines": "steps.invoice.lines.value"
+          }
+        }
+      },
+      {
+        "id": "incomplete",
+        "type": "output",
+        "label": "Waiting for the vendor",
+        "config": {
+          "fields": {
+            "complete": "steps.check.valid",
+            "vendor": "steps.invoice.vendor.value",
+            "missing": "steps.check.errors",
+            "message": "steps.ask_vendor.message.value"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "input",
+        "sourceHandle": "out",
+        "target": "invoice"
+      },
+      {
+        "source": "invoice",
+        "sourceHandle": "out",
+        "target": "check"
+      },
+      {
+        "source": "check",
+        "sourceHandle": "valid",
+        "target": "ready"
+      },
+      {
+        "source": "check",
+        "sourceHandle": "invalid",
+        "target": "ask_vendor"
+      },
+      {
+        "source": "ask_vendor",
+        "sourceHandle": "out",
+        "target": "incomplete"
+      }
+    ]
+  }
+}
