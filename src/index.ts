@@ -1,2 +1,3 @@
-/** Placeholder release. The Runitive client is in development: https://runitive.com */
-export const VERSION = "0.0.0";
+export { Runitive, type RunitiveOptions } from "./client.js";
+export { RunitiveError, type RunitiveErrorCode } from "./errors.js";
+export type * from "./types.js";
