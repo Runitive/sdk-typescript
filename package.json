@@ -5,15 +5,48 @@
   "license": "MIT",
   "author": "Coadite",
   "homepage": "https://runitive.com",
-  "repository": { "type": "git", "url": "git+https://github.com/Runitive/sdk-typescript.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Runitive/sdk-typescript.git"
+  },
   "bugs": "https://github.com/Runitive/sdk-typescript/issues",
-  "keywords": ["runitive", "ai", "extract", "classify", "decide"],
+  "keywords": [
+    "runitive",
+    "ai",
+    "extract",
+    "classify",
+    "decide"
+  ],
   "type": "module",
-  
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "files": ["dist"],
-  "engines": { "node": ">=20" },
-  "scripts": { "build": "tsc", "prepublishOnly": "npm run build" },
-  "publishConfig": { "access": "public" },
-  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^5.9.0" }
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "generate": "node scripts/generate.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  }
 }
